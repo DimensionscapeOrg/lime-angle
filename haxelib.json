@@ -2,9 +2,9 @@
 	"name": "lime-angle",
 	"url": "https://github.com/DimensionscapeOrg/lime-angle",
 	"license": "BSD",
-	"tags": ["lime", "angle", "opengl", "gles", "direct3d", "windows"],
-	"description": "ANGLE, which runs OpenGL ES on Direct3D 11, for Windows, which Lime's angle define uses",
-	"version": "1.0.0",
-	"releasenote": "ANGLE from Chrome 158 (chromium/8127), with its Direct3D 11 back end",
+	"tags": ["lime", "angle", "opengl", "gles", "direct3d", "metal", "windows", "mac"],
+	"description": "ANGLE, which runs OpenGL ES on Direct3D 11 and Metal, for Windows and macOS, which Lime's angle define uses",
+	"version": "1.1.0",
+	"releasenote": "Adds macOS, for Apple silicon and Intel Macs, with ANGLE's Metal back end",
 	"contributors": ["Dimensionscape"]
 }

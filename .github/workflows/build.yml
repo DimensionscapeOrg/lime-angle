@@ -20,6 +20,13 @@ jobs:
           - target: windows x86
             folder: Windows
             os: windows-2025
+          # GitHub often has no arm64 Macs free, and an Intel Mac builds the arm64 libraries as well
+          - target: mac arm64
+            folder: MacArm64
+            os: macos-15-intel
+          - target: mac x64
+            folder: Mac64
+            os: macos-15-intel
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
     steps:
@@ -32,6 +39,7 @@ jobs:
 
       # Chromium's checkout has paths longer than Windows takes by default
       - name: Allow long paths
+        if: runner.os == 'Windows'
         run: git config --global core.longpaths true
 
       - name: Build ANGLE
@@ -61,7 +69,7 @@ jobs:
           path: builds
 
       - name: Package
-        run: haxe -cp scripts --run Build package builds/lime-angle-Windows64 builds/lime-angle-Windows -outdir "${{ runner.temp }}/lime-angle"
+        run: haxe -cp scripts --run Build package builds/lime-angle-Windows64 builds/lime-angle-Windows builds/lime-angle-MacArm64 builds/lime-angle-Mac64 -outdir "${{ runner.temp }}/lime-angle"
 
       - uses: actions/upload-artifact@v7
         with:
