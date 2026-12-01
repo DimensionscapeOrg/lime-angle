@@ -1,0 +1,70 @@
+name: Build ANGLE
+
+on:
+  push:
+    paths:
+      - ANGLE_COMMIT
+      - scripts/**
+      - .github/workflows/build.yml
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows x64
+            folder: Windows64
+            os: windows-2025
+          - target: windows x86
+            folder: Windows
+            os: windows-2025
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    steps:
+
+      - uses: actions/checkout@v6
+
+      - uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: 4.3.7
+
+      # Chromium's checkout has paths longer than Windows takes by default
+      - name: Allow long paths
+        run: git config --global core.longpaths true
+
+      - name: Build ANGLE
+        run: haxe -cp scripts --run Build ${{ matrix.target }} -installsdk -workdir "${{ runner.temp }}/angle-build" -outdir "${{ runner.temp }}/lime-angle"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lime-angle-${{ matrix.folder }}
+          path: ${{ runner.temp }}/lime-angle
+          if-no-files-found: error
+
+  # Puts the builds together as the haxelib holds them, with one LICENSE.md
+  package:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+
+      - uses: actions/checkout@v6
+
+      - uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: 4.3.7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: lime-angle-*
+          path: builds
+
+      - name: Package
+        run: haxe -cp scripts --run Build package builds/lime-angle-Windows64 builds/lime-angle-Windows -outdir "${{ runner.temp }}/lime-angle"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lime-angle
+          path: ${{ runner.temp }}/lime-angle
+          if-no-files-found: error
